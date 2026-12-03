@@ -49,7 +49,7 @@ static void show_error(const char *message)
     dtext(20,25,C_BLACK,"Tinyking EX-word");
     dtext(20,55,C_BLACK,message);
     dtext(20,95,C_BLACK,"Check tower.pak beside main.edl");
-    dtext(20,125,C_BLACK,"Press any key to return.");
+    dtext(20,125,C_BLACK,"Press any key to reboot.");
     dupdate();
     getkey();
 }

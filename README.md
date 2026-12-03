@@ -6,21 +6,18 @@
 - **EXE**: recover after a hard landing, or advance speech.
 - **Touch** on the central map: aim relative to the king, hold/release to
   jump, using the Python touch debounce rules. Touch outside the map is ignored.
-- **EXIT/ACON**: return to the add-in launcher.
+- **EXIT/ACON**: close game assets and soft-reboot to ROM (0x80000000).
 
-## Hardware recovery test
+## Takeover branch
 
-This build pins Edelweiss `2006f6bb3b8dcfe2d51b9d6d7ec17186f0e539df`. The earlier
-"generic" syscall-AE memory implementation is **not safe**: A8500 firmware
-uses that same scratch memory internally. This corrected loader selects
-the known firmware-fingerprinted P1 RAM arena instead.
-
-The ELF loader now caches four 2 KiB file pages while applying relocations.
-TinyKing has hundreds of relocations, so avoiding repeated native seek/read
-operations should substantially reduce the otherwise long "loading..."
-screen. This is a firmware/EX-word smoke test; actual device behavior is
-not yet confirmed. If unsupported, the loader should report an unsupported
-ROM instead of guessing RAM ownership.
+This build uses Edelweiss's `takeover` branch. CI pins the exact upstream
+revision for reproducible packages. The resident loader chooses the established
+1 MiB borrowed RAM arena by SDRAM size, not ROM fingerprints. No empty-RAM
+scan or bulk wipe is performed. The Casio OS remains active for streaming
+assets; EXIT/ACON stops the timer and closes the pack before returning to the
+resident loader, which soft-reboots to ROM. Other compatible EX-word devices
+may be tried, but the borrowed RAM is not an OS allocation and hardware
+compatibility has not been verified. See the [upstream contract](https://github.com/TheRainbowPhoenix/Edelweiss/blob/takeover/docs/TAKEOVER.md).
 
 To replace the previous installation, uninstall the old TKING package,
 then install the whole new TKING folder, not just `main.edl`. Ensure

@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: TheRainbowPhoenix/Edelweiss
-          ref: 2006f6bb3b8dcfe2d51b9d6d7ec17186f0e539df
+          ref: 320b8dc9ef094ecd267e634ee7647a28cf0178a3
           path: dependencies/edelweiss
       - uses: actions/checkout@v4
         with:
@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           test -s tower.pak
           echo "Bundling $(wc -c < tower.pak) bytes of game data"
-          test "$(git -C dependencies/edelweiss rev-parse HEAD)" = "2006f6bb3b8dcfe2d51b9d6d7ec17186f0e539df"
+          test "$(git -C dependencies/edelweiss rev-parse HEAD)" = "320b8dc9ef094ecd267e634ee7647a28cf0178a3"
       - name: Install EX-word fxSDK
         shell: bash
         run: |
@@ -70,8 +70,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth=1 --branch exword \
+          git clone --depth=1 --branch perf-exword \
             https://github.com/TheRainbowPhoenix/gint-exword.git /tmp/gint-src
+          git -C /tmp/gint-src fetch --depth=1 origin f725284510a838f72f8b8e3df67d44d0d7874151
+          git -C /tmp/gint-src checkout --detach f725284510a838f72f8b8e3df67d44d0d7874151
           cmake -S /tmp/gint-src -B /tmp/gint-build \
             -DCMAKE_TOOLCHAIN_FILE=/tmp/fxsdk-exword/lib/cmake/fxsdk/EXWORD.cmake \
             -DCMAKE_INSTALL_PREFIX=/tmp/gint-exword \
@@ -86,6 +88,7 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE=/tmp/fxsdk-exword/lib/cmake/fxsdk/EXWORD.cmake \
             -DCMAKE_PREFIX_PATH=/tmp/gint-exword \
             '-DCMAKE_MODULE_PATH=/tmp/gint-exword/lib/cmake/fxsdk;/tmp/fxsdk-exword/lib/cmake/fxsdk' \
+            -DEDELWEISS_REF=320b8dc9ef094ecd267e634ee7647a28cf0178a3 \
             -DEXWORD_APP_ID=TKING \
             -DEXWORD_APP_TITLE=TKING \
             -DFETCHCONTENT_SOURCE_DIR_EDELWEISS="$GITHUB_WORKSPACE/dependencies/edelweiss" \
